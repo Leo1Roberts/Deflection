@@ -21,44 +21,44 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 		.anchor = Anchor::TopRight,
 		.widthMode = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
-		.margin = glm::vec2(5.f)
+		.margin = glm::vec2(15.f)
 	});
 	
-	fuel = list->addChild<UIText>("", TextStyle{.color = Color::SoftGreen});
+	fuel = list->addChild<UIText>("", Theme::StatsText);
 	fuel->setLayout({
 		.anchor = Anchor::TopRight,
 		.widthMode = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 	});
-	speed = list->addChild<UIText>("", TextStyle{.color = Color::SoftGreen});
+	speed = list->addChild<UIText>("", Theme::StatsText);
 	speed->setLayout({
 		.anchor = Anchor::TopRight,
 		.widthMode = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 	});
 
-	time = uiManager.addNode<UIText>("", TextStyle{.color = Color::SoftGreen});
+	time = uiManager.addNode<UIText>("", Theme::StatsText);
 	time->setLayout({
 		.anchor = Anchor::TopLeft,
 		.widthMode = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
-		.margin = glm::vec2(5.f)
+		.margin = glm::vec2(15.f)
 	});
 
-	levelName = uiManager.addNode<UIText>("Level " + std::to_string(levelNumber), TextStyle{.color = Color::White});
+	levelName = uiManager.addNode<UIText>("Level " + std::to_string(levelNumber), Theme::PrimaryText);
 	levelName->setLayout({
 		.anchor = Anchor::TopCentre,
 		.widthMode = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
-		.margin = glm::vec2(5.f)
+		.margin = glm::vec2(15.f)
 	});
 
 
-	levelCompleteDisplay = uiManager.addNode<UIPanel>();
+	levelCompleteDisplay = uiManager.addNode<UIPanel>(Theme::PrimaryPanel);
 	levelCompleteDisplay->setLayout({
 		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Absolute, .width  = 400.f,
-		.heightMode = SizingMode::Absolute, .height = 400.f,
+		.heightMode = SizingMode::Absolute, .height = 250.f,
 		.padding = glm::vec2(10.f)
 	});
 
@@ -69,20 +69,14 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 		.heightMode = SizingMode::Wrap,
 	});
 
-	auto levelCompleteLabel = l->addChild<UIText>("Level Complete!", TextStyle{
-		.fontSize = 30.f,
-	});
+	auto levelCompleteLabel = l->addChild<UIText>("Level Complete!", Theme::TitleText);
 	levelCompleteLabel->setLayout({
 		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 	});
 
-	finalTimeText = l->addChild<UIText>("", TextStyle{
-		.font = FontId::CourierNew,
-		.fontSize = 40.f,
-		.color = Color::SoftGreen,
-	});
+	finalTimeText = l->addChild<UIText>("", Theme::TitleText);
 	finalTimeText->setLayout({
 		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Wrap,
@@ -90,14 +84,14 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 	});
 
 
-	auto l2 = levelCompleteDisplay->addChild<UIHorizontalList>(10.f, 0.f);
+	auto l2 = levelCompleteDisplay->addChild<UIHorizontalList>(20.f, 0.f);
 	l2->setLayout({
-		.anchor = Anchor::BottomCentre,
+		.anchor = Anchor::BottomRight,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 	});
 
-	auto retry = l2->addChild<UIButton>("Retry", Theme::PrimaryButton);
+	auto retry = l2->addChild<UIButton>("Retry", Theme::SecondaryButton);
 	retry->setLayout({
 		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Wrap,
@@ -131,9 +125,9 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 		restart();
 	});
 
-	auto lobby = l2->addChild<UIButton>("Return to lobby", Theme::PrimaryButton);
+	auto lobby = levelCompleteDisplay->addChild<UIButton>("Return to lobby", Theme::SecondaryButton);
 	lobby->setLayout({
-		.anchor = Anchor::Centre,
+		.anchor = Anchor::BottomLeft,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 		.padding = glm::vec2(10.f)
@@ -147,17 +141,15 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 	levelCompleteDisplay->deactivate();
 
 
-	levelFailedDisplay = uiManager.addNode<UIPanel>();
+	levelFailedDisplay = uiManager.addNode<UIPanel>(Theme::PrimaryPanel);
 	levelFailedDisplay->setLayout({
 		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Absolute, .width  = 400.f,
-		.heightMode = SizingMode::Absolute, .height = 400.f,
-		.padding = glm::vec2(10.f)
+		.widthMode  = SizingMode::Absolute, .width  = 300.f,
+		.heightMode = SizingMode::Absolute, .height = 200.f,
+		.padding = glm::vec2(20.f)
 	});
 
-	auto levelFailedLabel = levelFailedDisplay->addChild<UIText>("You Crashed", TextStyle{
-		.fontSize = 30.f,
-	});
+	auto levelFailedLabel = levelFailedDisplay->addChild<UIText>("You crashed!", Theme::TitleText);
 	levelFailedLabel->setLayout({
 		.anchor = Anchor::TopCentre,
 		.widthMode  = SizingMode::Wrap,
@@ -165,16 +157,9 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 	});
 
 
-	auto l3 = levelFailedDisplay->addChild<UIHorizontalList>(10.f, 0.f);
-	l3->setLayout({
-		.anchor = Anchor::BottomCentre,
-		.widthMode  = SizingMode::Wrap,
-		.heightMode = SizingMode::Wrap,
-	});
-
-	auto retry2 = l3->addChild<UIButton>("Retry", Theme::PrimaryButton);
+	auto retry2 = levelFailedDisplay->addChild<UIButton>("Retry", Theme::PrimaryButton);
 	retry2->setLayout({
-		.anchor = Anchor::Centre,
+		.anchor = Anchor::BottomRight,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 		.padding = glm::vec2(10.f)
@@ -188,9 +173,9 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 		restart();
 	});
 
-	auto lobby2 = l3->addChild<UIButton>("Return to lobby", Theme::PrimaryButton);
+	auto lobby2 = levelFailedDisplay->addChild<UIButton>("Return to lobby", Theme::SecondaryButton);
 	lobby2->setLayout({
-		.anchor = Anchor::Centre,
+		.anchor = Anchor::BottomLeft,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 		.padding = glm::vec2(10.f)

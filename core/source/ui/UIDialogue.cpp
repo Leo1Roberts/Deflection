@@ -5,7 +5,7 @@
 
 UIDialogue::UIDialogue() {
 	panelStyle = { .fillColor = {Color::Black, 0.2f} };
-	dialogue = addChild<DialogueBox>(Theme::DarkCard);
+	dialogue = addChild<DialogueBox>(Theme::PrimaryPanel);
 	dialogue->setLayout({
 		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Absolute, .width  = 400.f,

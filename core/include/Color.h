@@ -28,43 +28,18 @@ namespace Color {
 	constexpr col Transparent = col(0, 0, 0, 0);
 	constexpr col Black = col(0, 0, 0);
 	constexpr col White = col(255, 255, 255);
-	constexpr col LightGrey = col(200, 200, 200);
-	constexpr col DarkGrey = col(100, 100, 100);
 
-	constexpr col SoftRed = col(240, 10, 10);
-	constexpr col SoftGreen = col(10, 240, 10);
-	constexpr col SoftBlue = col(10, 10, 240);
-	constexpr col SoftCyan = col(10, 240, 240);
-	constexpr col SoftMagenta = col(240, 10, 240);
-	constexpr col SoftYellow = col(240, 240, 10);
-
-	constexpr col Boundary = col(177, 220, 237);
-
-	constexpr col Selected = col(255, 127, 0);
-	constexpr col SelectBox = col(255, 127, 0, 63);
-	constexpr col Focused = col(255, 191, 0);
-	constexpr col Warning = col(224, 0, 44);
-
-	constexpr col AxisX = col(255, 0, 0);
-	constexpr col AxisY = col(0, 255, 0);
-	constexpr col PointerConnectorLine1 = col(80, 80, 80);
-	constexpr col PointerConnectorLine2 = LightGrey;
-
-	constexpr col ObBlobTerminal = col(0, 100, 255);
-	constexpr col ObBlobTerminalHover = col(0, 90, 230);
-	constexpr col ObBlobTerminalPressed = col(0, 70, 179);
-	constexpr col ObBlobCentral = col(100, 0, 255);
-	constexpr col ObBlobCentralHover = col(90, 0, 230);
-	constexpr col ObBlobCentralPressed = col(70, 0, 179);
-
-	constexpr col StateA        = col(204, 22, 22);
-	constexpr col StateAHovered = col(173, 19, 19);
-	constexpr col StateAPressed = col(143, 15, 15);
-	constexpr col StateB        = col(22, 95, 204);
-	constexpr col StateBHovered = col(19, 81, 173);
-	constexpr col StateBPressed = col(15, 67, 143);
-
-	constexpr col ToggleBlob = col(220, 220, 220);
+	constexpr col SpaceBlack    = col(5, 10, 8, 255);       // Deep space dark with a hint of green
+	constexpr col PanelFill     = col(12, 24, 18, 230);     // Dark translucent panel background
+	constexpr col PanelHover    = col(18, 36, 26, 240);     // Slightly lighter panel on hover
+	constexpr col BrightGreen   = col(0, 255, 136, 255);    // Vibrant sci-fi neon green (primary accent)
+	constexpr col HoverGreen    = col(80, 255, 170, 255);   // Lighter bright green for hover states
+	constexpr col PressedGreen  = col(0, 180, 95, 255);     // Darker compressed green
+	constexpr col DimGreen      = col(0, 100, 55, 255);     // Muted green for secondary/disabled elements
+	constexpr col TextDark      = col(5, 12, 8, 255);       // Dark text for bright-filled elements
+	constexpr col TextLight     = col(220, 255, 235, 255);  // Soft pale green-white for body text
+	constexpr col CursorGreen   = col(0, 255, 136, 255);    // Input cursor color
+	constexpr col Highlight     = col(0, 255, 136, 90);     // Text selection highlight (with alpha)
 }
 
 #endif // COLORS_H

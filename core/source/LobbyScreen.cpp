@@ -1,7 +1,5 @@
 #include "LobbyScreen.h"
 
-#include <iostream>
-
 #include "Level.h"
 #include "ui/Theme.h"
 #include "ui/UIButton.h"
@@ -19,20 +17,19 @@ LobbyScreen::LobbyScreen(const std::function<void(int)>& playLevelCallback) {
 
 	auto levelSelector = l->addChild<UIHorizontalList>(10.f, 0.f);
 	levelSelector->setLayout({
+		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 	});
 
-	auto levelLabel = levelSelector->addChild<UIText>("Choose Level:", TextStyle{
-		.color = Color::White
-	});
+	auto levelLabel = levelSelector->addChild<UIText>("Level", Theme::TitleText);
 	levelLabel->setLayout({
 		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 	});
 
-	auto number = levelSelector->addChild<UITextBox>(TextInputBuffer::Positive2DigitInt, Theme::PrimaryTextBox);
+	auto number = levelSelector->addChild<UITextBox>(TextInputBuffer::Positive2DigitInt, Theme::TitleTextBox);
 	number->setLayout({
 		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Absolute, .width = 50.f,
@@ -41,13 +38,13 @@ LobbyScreen::LobbyScreen(const std::function<void(int)>& playLevelCallback) {
 	});
 	number->setInitialText("1");
 
-	auto playButton = l->addChild<UIButton>("Play", Theme::SuccessButton);
+	auto playButton = l->addChild<UIButton>("Play", Theme::BigButton);
 	playButton->setOnTrigger([=] { playLevelCallback(number->getValue<int>()); });
 	playButton->setLayout({
 		.anchor = Anchor::Centre,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
-		.padding = {20.f, 15.f}
+		.padding = {60.f, 30.f}
 	});
 	playButton->setTextLayout({
 		.anchor = Anchor::Centre,

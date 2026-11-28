@@ -13,13 +13,13 @@ GameMode::GameMode() : changePlayerDialogue(uiManager.addNode<UIDialogue>()) {
 	changePlayerDialogue->setOnReturn(closeDialogue);
 
 
-	auto playerDisplay = uiManager.addNode<UIButton>("Player: " + playerName, Theme::SecondaryOutline);
+	auto playerDisplay = uiManager.addNode<UIButton>("Player: " + playerName, Theme::SecondaryButton);
 	playerDisplay->setLayout({
 		.anchor = Anchor::BottomCentre,
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 		.padding = glm::vec2(10.f),
-		.margin = glm::vec2(5.f),
+		.margin = glm::vec2(15.f),
 	});
 	playerDisplay->setTextLayout({
 		.widthMode  = SizingMode::Wrap,
@@ -30,7 +30,7 @@ GameMode::GameMode() : changePlayerDialogue(uiManager.addNode<UIDialogue>()) {
 	changePlayerDialogue->setLayout({
 		.widthMode  = SizingMode::Absolute, .width = 400.f,
 		.heightMode = SizingMode::Wrap,
-		.padding = {15.f, 20.f}
+		.padding = glm::vec2(20.f)
 	});
 
 	auto content = changePlayerDialogue->addChild<UIVerticalList>(20.f, 0.f);
@@ -40,13 +40,7 @@ GameMode::GameMode() : changePlayerDialogue(uiManager.addNode<UIDialogue>()) {
 		.heightMode = SizingMode::Wrap,
 	});
 
-	auto title = content->addChild<UIText>("Player name", TextStyle{
-		.font = FontId::Bahnschrift,
-		.fontSize = 32.f,
-		.color = Color::LightGrey,
-		.alignHorizontal = TextAlignHorizontal::Centre,
-		.alignVertical = TextAlignVertical::Middle
-	});
+	auto title = content->addChild<UIText>("Player name", Theme::TitleText);
 	title->setLayout({ .heightMode = SizingMode::Wrap });
 
 	auto textBox = content->addChild<UITextBox>(TextInputBuffer::PlayerName, Theme::PrimaryTextBox);
@@ -76,7 +70,7 @@ GameMode::GameMode() : changePlayerDialogue(uiManager.addNode<UIDialogue>()) {
 		.heightMode = SizingMode::Wrap,
 	});
 
-	auto cancel = buttonsRow->addChild<UIButton>("Cancel", Theme::SecondaryOutline);
+	auto cancel = buttonsRow->addChild<UIButton>("Cancel", Theme::SecondaryButton);
 	cancel->setLayout({
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
