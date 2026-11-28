@@ -18,6 +18,10 @@ bool TextInputBuffer::Positive2DigitInt(char c, int, const std::string &buffer) 
 	return std::isdigit(c) && buffer.length() < 2;
 }
 
+bool TextInputBuffer::PlayerName(char c, int, const std::string& buffer) {
+	return buffer.length() < 20 && std::isalpha(c);
+}
+
 
 TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 	if (auto* charEvent = std::get_if<char>(&event)) {

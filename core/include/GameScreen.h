@@ -9,7 +9,7 @@
 
 class GameScreen : public Screen {
 public:
-	GameScreen(int levelNumber, const std::function<void()>& enterLobbyCallback);
+	GameScreen(int levelNumber, const std::function<void()>& enterLobbyCallback, const std::string& playerName);
 
 	void processEvent(const Event& event) override;
 	void update(microseconds dt) override;
@@ -23,6 +23,7 @@ private:
 	void restart();
 
 	std::function<void()> enterLobbyCallback;
+	const std::string& playerName;
 
 	std::unique_ptr<Level> level;
 	CameraPerspective camera;

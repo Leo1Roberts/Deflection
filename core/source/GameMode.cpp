@@ -1,6 +1,119 @@
 #include "GameMode.h"
 
-GameMode::GameMode() {
+#include "ui/Theme.h"
+#include "ui/UIButton.h"
+#include "ui/UIDialogue.h"
+#include "ui/UIList.h"
+#include "ui/UITextBox.h"
+
+GameMode::GameMode() : changePlayerDialogue(uiManager.addNode<UIDialogue>()) {
+	auto closeDialogue = [this] {
+		changePlayerDialogue->deactivate();
+	};
+	changePlayerDialogue->setOnReturn(closeDialogue);
+
+
+	auto playerDisplay = uiManager.addNode<UIButton>("Player: " + playerName, Theme::SecondaryOutline);
+	playerDisplay->setLayout({
+		.anchor = Anchor::BottomCentre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f),
+		.margin = glm::vec2(5.f),
+	});
+	playerDisplay->setTextLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+
+
+	changePlayerDialogue->setLayout({
+		.widthMode  = SizingMode::Absolute, .width = 400.f,
+		.heightMode = SizingMode::Wrap,
+		.padding = {15.f, 20.f}
+	});
+
+	auto content = changePlayerDialogue->addChild<UIVerticalList>(20.f, 0.f);
+	content->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Stretch,
+		.heightMode = SizingMode::Wrap,
+	});
+
+	auto title = content->addChild<UIText>("Player name", TextStyle{
+		.font = FontId::Bahnschrift,
+		.fontSize = 32.f,
+		.color = Color::LightGrey,
+		.alignHorizontal = TextAlignHorizontal::Centre,
+		.alignVertical = TextAlignVertical::Middle
+	});
+	title->setLayout({ .heightMode = SizingMode::Wrap });
+
+	auto textBox = content->addChild<UITextBox>(TextInputBuffer::PlayerName, Theme::PrimaryTextBox);
+	textBox->setLayout({
+		.widthMode  = SizingMode::Stretch,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f)
+	});
+	textBox->setInitialText(playerName);
+
+	auto confirm = [this, textBox, playerDisplay] {
+		auto name = textBox->getValue<const std::string&>();
+		if (!name.empty()) {
+			playerName = name;
+			changePlayerDialogue->deactivate();
+			playerDisplay->setText("Player: " + playerName);
+		}
+	};
+
+	changePlayerDialogue->setOnConfirm(confirm);
+
+	changePlayerDialogue->deactivate();
+
+	auto buttonsRow = content->addChild<UIHorizontalList>(0.f, 0.f);
+	buttonsRow->setLayout({
+		.widthMode  = SizingMode::Stretch,
+		.heightMode = SizingMode::Wrap,
+	});
+
+	auto cancel = buttonsRow->addChild<UIButton>("Cancel", Theme::SecondaryOutline);
+	cancel->setLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f)
+	});
+	cancel->setTextLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+	cancel->setOnTrigger(closeDialogue);
+
+	buttonsRow->addChild<UIContainer>(); // Spacer
+
+	auto confirmButton = buttonsRow->addChild<UIButton>("Confirm", Theme::PrimaryButton);
+	confirmButton->setLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f)
+	});
+	confirmButton->setTextLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+	confirmButton->setOnTrigger(confirm);
+
+
+	auto openDialogue = [this, textBox] {
+		changePlayerDialogue->activate();
+		uiManager.changeFocus(textBox, true);
+	};
+	playerDisplay->setOnTrigger(openDialogue);
+
+	openDialogue();
+
+
+	lobbyScreen = std::make_unique<LobbyScreen>(
+		[this](int number) { scheduledScreenChange = [this, number] { playLevel(number); }; } );
 	enterLobby();
 }
 
@@ -15,19 +128,32 @@ void GameMode::tick(microseconds dt) {
 		activeScreen->update(dt);
 		activeScreen->render();
 	}
+
+	uiManager.update(dt);
+	uiManager.render();
+}
+
+
+void GameMode::resize(int windowWidth, int windowHeight, float windowDPI) {
+	uiManager.resize(windowWidth, windowHeight, windowDPI);
+	AppMode::resize(windowWidth, windowHeight, windowDPI);
+}
+
+
+void GameMode::processEvent(const Event& event) {
+	if (!uiManager.processEvent(event))
+		activeScreen->processEvent(event);
 }
 
 
 void GameMode::enterLobby() {
-	lobbyScreen = std::make_unique<LobbyScreen>(
-		[this](int number) { scheduledScreenChange = [this, number] { playLevel(number); }; } );
 	resizeToMatchActiveScreen(lobbyScreen.get());
 	activeScreen = lobbyScreen.get();
 }
 
 void GameMode::playLevel(int number) {
 	gameScreen = std::make_unique<GameScreen>(number,
-		[this] { scheduledScreenChange = [this] { enterLobby(); }; });
+		[this] { scheduledScreenChange = [this] { enterLobby(); }; }, playerName);
 	resizeToMatchActiveScreen(gameScreen.get());
 	activeScreen = gameScreen.get();
 }

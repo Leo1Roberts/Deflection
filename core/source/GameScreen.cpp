@@ -13,8 +13,9 @@
 
 class UIButton;
 
-GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyCallback)
-	: enterLobbyCallback(enterLobbyCallback), level(std::make_unique<Level>(levelNumber)) {
+GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyCallback, const std::string& playerName)
+	: enterLobbyCallback(enterLobbyCallback), level(std::make_unique<Level>(levelNumber)),
+	  playerName(playerName) {
 	auto list = uiManager.addNode<UIVerticalList>(5.f, 0.f);
 	list->setLayout({
 		.anchor = Anchor::TopRight,
@@ -252,7 +253,7 @@ void GameScreen::update(microseconds dt) {
 						status = Status::Completed;
 						levelCompleteDisplay->activate();
 						finalTimeText->setText(formatTime(timer));
-						HighScores::add(level->number, "Leo", timer);
+						HighScores::add(level->number, playerName, timer);
 					} else {
 						status = Status::Crashed;
 						levelFailedDisplay->activate();

@@ -64,7 +64,7 @@ void Ship::applyForces() {
 	if (thrusting) {
 		if (remainingFuelMass > 0.f) {
 			totalForce += rotation * glm::vec3(thrustForce, 0.f, 0.f);
-			remainingFuelMass -= 0.000003f;
+			remainingFuelMass -= 0.000004f;
 		}
 	}
 

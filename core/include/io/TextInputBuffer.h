@@ -17,6 +17,7 @@ public:
 	static bool Float(char c, int cursor = 0, const std::string& buffer = "");
 	static bool File(char c, int cursor = 0, const std::string& buffer = "");
 	static bool Positive2DigitInt(char c, int = 0, const std::string& buffer = "");
+	static bool PlayerName(char c, int = 0, const std::string& buffer = "");
 
 	explicit TextInputBuffer(Validator validator, TextInputMode mode = TextInputMode::Rich)
 		: charIsValid(std::move(validator)), mode(mode) {}

@@ -5,12 +5,16 @@
 #include "GameScreen.h"
 #include "LobbyScreen.h"
 
+class UIDialogue;
+
 
 class GameMode : public AppMode {
 public:
 	GameMode();
 
 	void tick(microseconds dt) override;
+	void resize(int windowWidth, int windowHeight, float windowDPI) override;
+	void processEvent(const Event& event) override;
 
 private:
 	void enterLobby();
@@ -20,6 +24,11 @@ private:
 
 	std::unique_ptr<LobbyScreen> lobbyScreen;
 	std::unique_ptr<GameScreen> gameScreen;
+
+	std::string playerName{"default"};
+
+	UIManager uiManager;
+	UIDialogue* changePlayerDialogue;
 };
 
 

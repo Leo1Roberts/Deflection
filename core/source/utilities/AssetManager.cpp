@@ -55,9 +55,6 @@ namespace AssetManager {
 		}
 #endif
 
-		if (buffer.empty())
-			throw std::runtime_error("Could not load asset: " + path);
-
 		return buffer;
 	}
 
