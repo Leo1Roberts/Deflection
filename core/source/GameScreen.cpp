@@ -2,6 +2,7 @@
 
 #include "PhysicsConstants.h"
 #define GLM_ENABLE_EXPERIMENTAL
+#include "HighScores.h"
 #include "glm/gtx/norm.hpp"
 #include "opengl/Shader.h"
 #include "ui/Theme.h"
@@ -251,6 +252,7 @@ void GameScreen::update(microseconds dt) {
 						status = Status::Completed;
 						levelCompleteDisplay->activate();
 						finalTimeText->setText(formatTime(timer));
+						HighScores::add(level->number, "Leo", timer);
 					} else {
 						status = Status::Crashed;
 						levelFailedDisplay->activate();

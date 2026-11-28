@@ -10,6 +10,8 @@
 #include <csignal>
 #include <iostream>
 
+#include "HighScores.h"
+
 inline unsigned max_unsigned(unsigned a, unsigned b) { return (a > b) ? a : b; }
 
 void APIENTRY glDebugOutput(GLenum source,
@@ -414,6 +416,7 @@ int main() {
 	Textures::load();
 	Fonts::load();
 	Cursor::loadTextures();
+	HighScores::load();
 
 	App app(std::make_unique<GlfwWindow>(rawWindow));
 
