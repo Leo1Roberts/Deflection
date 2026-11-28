@@ -11,12 +11,11 @@ class Level {
 public:
 	explicit Level(int number);
 
+	const int number;
 	glm::vec3 shipStartingPosition{};
 	std::vector<Planet> planets;
 
 private:
-	const int number;
-
 	std::mt19937 rng;
 	static unsigned int hashSeed(unsigned int seed);
 	int randomIntInRange(int min, int max);

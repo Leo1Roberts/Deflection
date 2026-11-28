@@ -9,7 +9,7 @@
 
 class GameScreen : public Screen {
 public:
-	GameScreen();
+	GameScreen(int levelNumber, const std::function<void()>& enterLobbyCallback);
 
 	void processEvent(const Event& event) override;
 	void update(microseconds dt) override;
@@ -20,14 +20,27 @@ private:
 
 	void drawObject(const Mesh<ObjectVertex>* model, const Texture* texture, glm::vec3 position, const glm::mat3& rotation, glm::vec3 scale = glm::vec3(1.f)) const;
 
-	Level level;
+	void restart();
+
+	std::function<void()> enterLobbyCallback;
+
+	std::unique_ptr<Level> level;
 	CameraPerspective camera;
 	Ship ship;
 
 	float accumulator = 0.f;
+	microseconds timer = 0;
+
+	enum class Status { Active, Crashed, Completed };
+	Status status = Status::Active;
 
 	UIText* speed;
 	UIText* fuel;
+	UIText* time;
+	UIText* levelName;
+	UIPanel* levelCompleteDisplay;
+	UIText* finalTimeText;
+	UIPanel* levelFailedDisplay;
 };
 
 

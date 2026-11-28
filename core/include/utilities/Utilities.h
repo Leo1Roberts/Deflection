@@ -34,6 +34,8 @@ inline float cross2D(glm::vec2 a, glm::vec2 b) {
 
 [[nodiscard]] std::string floatToString(float f, int maxPrecision, bool forceMax = false);
 
+[[nodiscard]] std::string formatTime(microseconds t);
+
 enum { // Order of these is important
 	VP_INSIDE,
 	VP_BOUNDARY,

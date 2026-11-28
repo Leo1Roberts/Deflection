@@ -20,8 +20,7 @@ void main() {
     float upDot = dot(normal, uUpDirection) * 0.5 + 0.5;
     vec3 ambientColor = mix(uGroundColor, uSkyColor, upDot);
 
-    float sunWrap = dot(normal, uSunDirection) * 0.5 + 0.5;
-    float ldotn = sunWrap * sunWrap;
+    float ldotn = max(dot(normal, uSunDirection), 0.0);
     vec3 sunComponent = uSunColor * ldotn;
 
     vec3 viewDir = vec3(0.0, 0.0, 1.0);

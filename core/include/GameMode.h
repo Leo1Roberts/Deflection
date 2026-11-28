@@ -3,16 +3,23 @@
 
 #include "AppMode.h"
 #include "GameScreen.h"
+#include "LobbyScreen.h"
 
 
 class GameMode : public AppMode {
 public:
 	GameMode();
 
-private:
-	void playGame();
+	void tick(microseconds dt) override;
 
-	std::unique_ptr<GameScreen> emptyScreen;
+private:
+	void enterLobby();
+	void playLevel(int number);
+
+	std::function<void()> scheduledScreenChange;
+
+	std::unique_ptr<LobbyScreen> lobbyScreen;
+	std::unique_ptr<GameScreen> gameScreen;
 };
 
 

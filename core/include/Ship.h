@@ -11,6 +11,8 @@ struct Ship {
 
 	void applyForces();
 
+	void reset();
+
 	glm::vec3 position{0.f};
 	glm::mat3 rotation{1.f};
 	glm::vec3 velocity{0.f};
@@ -24,7 +26,7 @@ struct Ship {
 	float remainingFuelMass = fullFuelMass;
 	float mass = dryMass + remainingFuelMass;
 
-	static constexpr float angularVelocity = glm::radians(45.f);
+	static constexpr float angularVelocity = glm::radians(60.f);
 };
 
 

@@ -75,3 +75,14 @@ void Ship::applyForces() {
 
 	totalForce = glm::vec3(0.f);
 }
+
+
+void Ship::reset() {
+	position = glm::vec3(0.f);
+	rotation = glm::mat3(1.f);
+	velocity = glm::vec3(0.f);
+	totalForce = glm::vec3(0.f);
+	rotating = glm::vec3(0.f);
+	remainingFuelMass = fullFuelMass;
+	thrusting = false;
+}

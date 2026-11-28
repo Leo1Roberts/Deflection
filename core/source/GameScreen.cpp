@@ -4,11 +4,16 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include "glm/gtx/norm.hpp"
 #include "opengl/Shader.h"
+#include "ui/Theme.h"
 #include "ui/UIList.h"
+#include "ui/UIButton.h"
 #include "utilities/MatrixUtilities.h"
 
 
-GameScreen::GameScreen() : level(1) {
+class UIButton;
+
+GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyCallback)
+	: enterLobbyCallback(enterLobbyCallback), level(std::make_unique<Level>(levelNumber)) {
 	auto list = uiManager.addNode<UIVerticalList>(5.f, 0.f);
 	list->setLayout({
 		.anchor = Anchor::TopRight,
@@ -30,7 +35,174 @@ GameScreen::GameScreen() : level(1) {
 		.heightMode = SizingMode::Wrap,
 	});
 
-	ship.position = level.shipStartingPosition;
+	time = uiManager.addNode<UIText>("", TextStyle{.color = Color::SoftGreen});
+	time->setLayout({
+		.anchor = Anchor::TopLeft,
+		.widthMode = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.margin = glm::vec2(5.f)
+	});
+
+	levelName = uiManager.addNode<UIText>("Level " + std::to_string(levelNumber), TextStyle{.color = Color::White});
+	levelName->setLayout({
+		.anchor = Anchor::TopCentre,
+		.widthMode = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.margin = glm::vec2(5.f)
+	});
+
+
+	levelCompleteDisplay = uiManager.addNode<UIPanel>();
+	levelCompleteDisplay->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Absolute, .width  = 400.f,
+		.heightMode = SizingMode::Absolute, .height = 400.f,
+		.padding = glm::vec2(10.f)
+	});
+
+	auto l = levelCompleteDisplay->addChild<UIVerticalList>(10.f, 0.f);
+	l->setLayout({
+		.anchor = Anchor::TopCentre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+
+	auto levelCompleteLabel = l->addChild<UIText>("Level Complete!", TextStyle{
+		.fontSize = 30.f,
+	});
+	levelCompleteLabel->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+
+	finalTimeText = l->addChild<UIText>("", TextStyle{
+		.font = FontId::CourierNew,
+		.fontSize = 40.f,
+		.color = Color::SoftGreen,
+	});
+	finalTimeText->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+
+
+	auto l2 = levelCompleteDisplay->addChild<UIHorizontalList>(10.f, 0.f);
+	l2->setLayout({
+		.anchor = Anchor::BottomCentre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+
+	auto retry = l2->addChild<UIButton>("Retry", Theme::PrimaryButton);
+	retry->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f)
+	});
+	retry->setTextLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+	retry->setOnTrigger([this] {
+		levelCompleteDisplay->deactivate();
+		restart();
+	});
+
+	auto next = l2->addChild<UIButton>("Next Level", Theme::PrimaryButton);
+	next->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f)
+	});
+	next->setTextLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+	next->setOnTrigger([this] {
+		levelCompleteDisplay->deactivate();
+		level = std::make_unique<Level>((level->number) % 99 + 1);
+		levelName->setText("Level " + std::to_string(level->number));
+		restart();
+	});
+
+	auto lobby = l2->addChild<UIButton>("Return to lobby", Theme::PrimaryButton);
+	lobby->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f)
+	});
+	lobby->setTextLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+	lobby->setOnTrigger([enterLobbyCallback] { enterLobbyCallback(); });
+
+	levelCompleteDisplay->deactivate();
+
+
+	levelFailedDisplay = uiManager.addNode<UIPanel>();
+	levelFailedDisplay->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Absolute, .width  = 400.f,
+		.heightMode = SizingMode::Absolute, .height = 400.f,
+		.padding = glm::vec2(10.f)
+	});
+
+	auto levelFailedLabel = levelFailedDisplay->addChild<UIText>("You Crashed", TextStyle{
+		.fontSize = 30.f,
+	});
+	levelFailedLabel->setLayout({
+		.anchor = Anchor::TopCentre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+
+
+	auto l3 = levelFailedDisplay->addChild<UIHorizontalList>(10.f, 0.f);
+	l3->setLayout({
+		.anchor = Anchor::BottomCentre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+
+	auto retry2 = l3->addChild<UIButton>("Retry", Theme::PrimaryButton);
+	retry2->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f)
+	});
+	retry2->setTextLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+	retry2->setOnTrigger([this] {
+		levelFailedDisplay->deactivate();
+		restart();
+	});
+
+	auto lobby2 = l3->addChild<UIButton>("Return to lobby", Theme::PrimaryButton);
+	lobby2->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+		.padding = glm::vec2(10.f)
+	});
+	lobby2->setTextLayout({
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+	lobby2->setOnTrigger([enterLobbyCallback] { enterLobbyCallback(); });
+
+	levelFailedDisplay->deactivate();
+
+
+	restart();
 }
 
 
@@ -49,39 +221,50 @@ void GameScreen::processEvent(const Event& event) {
 			camera.rotatePitch(diff.y * radPerPix);
 			p = pointer->position;
 		}
+	} else if (auto key = std::get_if<KeyEvent>(&event)) {
+		if (key->action == KeyAction::Down && key->chord.code == KeyCode::Escape) {
+			enterLobbyCallback();
+		}
 	}
 
 	ship.processEvent(event);
 }
 
 void GameScreen::update(microseconds dt) {
-	accumulator += toSeconds(dt);
+	if (status == Status::Active) {
+		accumulator += toSeconds(dt);
+		timer += dt;
 
-	while (accumulator >= PHYSICS_TIMESTEP) {
-		for (const auto& planet : level.planets) {
-			auto diff = planet.position - ship.position;
-			float r2 = length2(diff);
-			ship.totalForce += diff * (G * ship.mass * planet.mass / (r2 * std::sqrt(r2)));
-		}
+		while (accumulator >= PHYSICS_TIMESTEP) {
+			for (const auto& planet : level->planets) {
+				auto diff = planet.position - ship.position;
+				float r2 = length2(diff);
+				ship.totalForce += diff * (G * ship.mass * planet.mass / (r2 * std::sqrt(r2)));
+			}
 
-		ship.applyForces();
+			ship.applyForces();
 
-		for (const auto& planet : level.planets) {
-			if (length2(planet.position - ship.position) <= planet.radius * planet.radius) {
-				ship.velocity = glm::vec3(0.f);
-				if (planet.home) {
-					// level complete
-				} else {
-					// crashed
+			for (const auto& planet : level->planets) {
+				if (length2(planet.position - ship.position) <= planet.radius * planet.radius) {
+					ship.velocity = glm::vec3(0.f);
+					if (planet.home) {
+						status = Status::Completed;
+						levelCompleteDisplay->activate();
+						finalTimeText->setText(formatTime(timer));
+					} else {
+						status = Status::Crashed;
+						levelFailedDisplay->activate();
+					}
 				}
 			}
+
+			accumulator -= PHYSICS_TIMESTEP;
 		}
 
-		accumulator -= PHYSICS_TIMESTEP;
+		fuel->setText("Fuel: " + std::to_string((int)(100.f * ship.remainingFuelMass / Ship::fullFuelMass)) + "%");
+		speed->setText("Speed: " + std::to_string((int)length(ship.velocity)));
+		time->setText("Time: " + formatTime(timer));
 	}
-
-	fuel->setText("Fuel: " + std::to_string((int)(100.f * ship.remainingFuelMass / Ship::fullFuelMass)) + "%");
-	speed->setText("Speed: " + std::to_string((int)length(ship.velocity)));
 
 	uiManager.update(dt);
 }
@@ -98,17 +281,17 @@ void GameScreen::render() {
 
 	Shaders::object->use();
 
-	Shaders::object->setVec3("uGroundColor", colorToLinear({76, 76, 76}));
-	Shaders::object->setVec3("uSkyColor", colorToLinear({85, 110, 128}));
+	Shaders::object->setVec3("uGroundColor", colorToLinear({25, 24, 22}));
+	Shaders::object->setVec3("uSkyColor", colorToLinear({23, 23, 25}));
 	Shaders::object->setVec3("uSunColor", colorToLinear({255, 255, 230}));
 	Shaders::object->setMat4("uProjection", camera.getProjectionMatrix());
 	Shaders::object->setVec3("uUpDirection", camera.getWorldToViewRotationMatrix() * glm::vec3(0, 0, 1));
-	Shaders::object->setVec3("uSunDirection", camera.getWorldToViewRotationMatrix() * normalize(glm::vec3(2, 2, 3)));
+	Shaders::object->setVec3("uSunDirection", camera.getWorldToViewRotationMatrix() * normalize(glm::vec3(-2, 2, 3))); // TODO: randomise
 
 	drawObject(Meshes::ship.get(), Textures::white.get(),
 		ship.position, ship.rotation);
 
-	for (const Planet& planet : level.planets)
+	for (const Planet& planet : level->planets)
 		drawObject(Meshes::planet.get(), planet.home ? Textures::blue.get() : Textures::white.get(),
 			planet.position, glm::mat3(1), glm::vec3(planet.radius));
 
@@ -139,4 +322,12 @@ void GameScreen::drawObject(const Mesh<ObjectVertex> *model, const Texture *text
 
 	texture->bind(0);
 	model->draw();
+}
+
+void GameScreen::restart() {
+	ship.reset();
+	ship.position = level->shipStartingPosition;
+	timer = 0;
+	status = Status::Active;
+	camera.reset();
 }

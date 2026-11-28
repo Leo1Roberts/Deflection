@@ -14,6 +14,10 @@ bool TextInputBuffer::File(char c, int, const std::string& buffer) {
 	return buffer.length() < 40 && (std::isalnum(c) || c == '_' || c == ' ' || c == '-');
 }
 
+bool TextInputBuffer::Positive2DigitInt(char c, int, const std::string &buffer) {
+	return std::isdigit(c) && buffer.length() < 2;
+}
+
 
 TextInputEventEffect TextInputBuffer::processEvent(const Event& event) {
 	if (auto* charEvent = std::get_if<char>(&event)) {

@@ -74,6 +74,21 @@ std::string floatToString(float f, int maxPrecision, bool forceMax) {
 	return result;
 }
 
+std::string formatTime(microseconds t) {
+	unsigned long total_seconds = t / 1000000;
+	unsigned long minutes = total_seconds / 60;
+	unsigned long seconds = total_seconds % 60;
+	unsigned long hundredths = (t % 1000000) / 10'000;
+
+	std::ostringstream oss;
+	oss << std::setfill('0')
+		<< std::setw(2) << minutes << ":"
+		<< std::setw(2) << seconds << "."
+		<< std::setw(2) << hundredths;
+
+	return oss.str();
+}
+
 
 float clamp(float val, float min, float max, byte* valPos) {
 	if (max < min)

@@ -16,6 +16,7 @@ public:
 	using Validator = std::function<bool(char, int, const std::string&)>;
 	static bool Float(char c, int cursor = 0, const std::string& buffer = "");
 	static bool File(char c, int cursor = 0, const std::string& buffer = "");
+	static bool Positive2DigitInt(char c, int = 0, const std::string& buffer = "");
 
 	explicit TextInputBuffer(Validator validator, TextInputMode mode = TextInputMode::Rich)
 		: charIsValid(std::move(validator)), mode(mode) {}
@@ -63,6 +64,8 @@ private:
 
 template <>
 inline const std::string& TextInputBuffer::getValue<const std::string&>() const { return buffer; }
+template <>
+inline int TextInputBuffer::getValue<int>() const { return std::stoi(buffer); }
 template <>
 inline std::optional<float> TextInputBuffer::getValue<std::optional<float>>() const {
 	try { return std::stof(buffer); }
