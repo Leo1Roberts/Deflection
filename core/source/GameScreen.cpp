@@ -303,7 +303,7 @@ void GameScreen::render() {
 
 	Shaders::object->setVec3("uGroundColor", colorToLinear({25, 24, 22}));
 	Shaders::object->setVec3("uSkyColor", colorToLinear({23, 23, 25}));
-	Shaders::object->setVec3("uSunColor", colorToLinear({255, 255, 230}));
+	Shaders::object->setVec3("uSunColor", colorToLinear({250, 255, 240}));
 	Shaders::object->setMat4("uProjection", camera.getProjectionMatrix());
 	Shaders::object->setVec3("uUpDirection", camera.getWorldToViewRotationMatrix() * glm::vec3(0, 0, 1));
 	Shaders::object->setVec3("uSunDirection", camera.getWorldToViewRotationMatrix() * normalize(glm::vec3(-2, 2, 3))); // TODO: randomise

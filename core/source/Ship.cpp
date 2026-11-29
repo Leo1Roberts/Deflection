@@ -7,10 +7,12 @@ void Ship::processEvent(const Event& event) {
 	if (auto key = std::get_if<KeyEvent>(&event)) {
 		switch (key->chord.code) {
 			case KeyCode::Space:
-				if (key->action == KeyAction::Down)
-					thrusting = true;
-				else if (key->action == KeyAction::Up)
-					thrusting = false;
+				 if (remainingFuelMass > 0.f) {
+					if (key->action == KeyAction::Down)
+						thrusting = true;
+					else if (key->action == KeyAction::Up)
+						thrusting = false;
+				}
 				break;
 			case KeyCode::A:
 				if (key->action == KeyAction::Down)
@@ -65,7 +67,8 @@ void Ship::applyForces() {
 		if (remainingFuelMass > 0.f) {
 			totalForce += rotation * glm::vec3(thrustForce, 0.f, 0.f);
 			remainingFuelMass -= 0.000004f;
-		}
+		} else
+			thrusting = false;
 	}
 
 	mass = dryMass + remainingFuelMass;
