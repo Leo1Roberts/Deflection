@@ -35,6 +35,7 @@ private:
 namespace Textures {
 	extern std::unique_ptr<Texture> white;
 	extern std::unique_ptr<Texture> blue;
+	extern std::unique_ptr<Texture> ship;
 
 	void load();
 }

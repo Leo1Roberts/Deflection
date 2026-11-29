@@ -308,7 +308,7 @@ void GameScreen::render() {
 	Shaders::object->setVec3("uUpDirection", camera.getWorldToViewRotationMatrix() * glm::vec3(0, 0, 1));
 	Shaders::object->setVec3("uSunDirection", camera.getWorldToViewRotationMatrix() * normalize(glm::vec3(-2, 2, 3))); // TODO: randomise
 
-	drawObject(Meshes::ship.get(), Textures::white.get(),
+	drawObject(Meshes::ship.get(), Textures::ship.get(),
 		ship.position, ship.rotation);
 
 	for (const Planet& planet : level->planets)
