@@ -301,15 +301,15 @@ void GameScreen::render() {
 
 	Shaders::object->use();
 
-	Shaders::object->setVec3("uGroundColor", colorToLinear({25, 24, 22}));
-	Shaders::object->setVec3("uSkyColor", colorToLinear({23, 23, 25}));
+	Shaders::object->setVec3("uAmbientColor", colorToLinear({24, 24, 24}));
 	Shaders::object->setVec3("uSunColor", colorToLinear({250, 255, 240}));
 	Shaders::object->setMat4("uProjection", camera.getProjectionMatrix());
-	Shaders::object->setVec3("uUpDirection", camera.getWorldToViewRotationMatrix() * glm::vec3(0, 0, 1));
 	Shaders::object->setVec3("uSunDirection", camera.getWorldToViewRotationMatrix() * normalize(glm::vec3(-2, 2, 3))); // TODO: randomise
 
+	Shaders::object->setFloat("uShininess", 200.f);
 	drawObject(Meshes::ship.get(), Textures::ship.get(), ship.position, ship.rotation);
 
+	Shaders::object->setFloat("uShininess", 40.f);
 	for (const Planet& planet : level->planets)
 		drawObject(Meshes::planet.get(), planet.home ? Textures::blue.get() : Textures::white.get(),
 			planet.position, glm::mat3(1), glm::vec3(planet.radius));
