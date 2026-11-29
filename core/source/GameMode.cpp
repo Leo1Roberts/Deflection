@@ -28,7 +28,7 @@ GameMode::GameMode() : changePlayerDialogue(uiManager.addNode<UIDialogue>()) {
 
 
 	changePlayerDialogue->setLayout({
-		.widthMode  = SizingMode::Absolute, .width = 400.f,
+		.widthMode  = SizingMode::Absolute, .width = 300.f,
 		.heightMode = SizingMode::Wrap,
 		.padding = glm::vec2(20.f)
 	});
