@@ -108,7 +108,7 @@ GameMode::GameMode() : changePlayerDialogue(uiManager.addNode<UIDialogue>()) {
 
 	lobbyScreen = std::make_unique<LobbyScreen>(
 		[this](int number) { scheduledScreenChange = [this, number] { playLevel(number); }; } );
-	enterLobby();
+	enterLobby(0);
 }
 
 
@@ -147,14 +147,15 @@ std::optional<Cursor> GameMode::queryCursor() const {
 }
 
 
-void GameMode::enterLobby() {
+void GameMode::enterLobby(int number) {
 	resizeToMatchActiveScreen(lobbyScreen.get());
 	activeScreen = lobbyScreen.get();
+	lobbyScreen->fillLevel(number);
 }
 
 void GameMode::playLevel(int number) {
 	gameScreen = std::make_unique<GameScreen>(number,
-		[this] { scheduledScreenChange = [this] { enterLobby(); }; }, playerName);
+		[this](int num) { scheduledScreenChange = [this, num] { enterLobby(num); }; }, playerName);
 	resizeToMatchActiveScreen(gameScreen.get());
 	activeScreen = gameScreen.get();
 }

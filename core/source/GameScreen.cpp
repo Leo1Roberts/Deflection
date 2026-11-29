@@ -13,7 +13,7 @@
 
 class UIButton;
 
-GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyCallback, const std::string& playerName)
+GameScreen::GameScreen(int levelNumber, const std::function<void(int)>& enterLobbyCallback, const std::string& playerName)
 	: enterLobbyCallback(enterLobbyCallback), level(std::make_unique<Level>(levelNumber)),
 	  playerName(playerName) {
 	auto list = uiManager.addNode<UIVerticalList>(5.f, 0.f);
@@ -57,8 +57,8 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 	levelCompleteDisplay = uiManager.addNode<UIPanel>(Theme::PrimaryPanel);
 	levelCompleteDisplay->setLayout({
 		.anchor = Anchor::Centre,
-		.widthMode  = SizingMode::Absolute, .width  = 400.f,
-		.heightMode = SizingMode::Absolute, .height = 250.f,
+		.widthMode  = SizingMode::Absolute, .width  = 470.f,
+		.heightMode = SizingMode::Absolute, .height = 430.f,
 		.padding = glm::vec2(10.f)
 	});
 
@@ -83,6 +83,25 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 		.heightMode = SizingMode::Wrap,
 	});
 
+	messageText = l->addChild<UIText>("", Theme::PrimaryText);
+	messageText->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Wrap,
+	});
+
+	auto tableBox = l->addChild<UIPanel>(Theme::PrimaryPanel);
+	tableBox->setLayout({
+		.anchor = Anchor::Centre,
+		.widthMode  = SizingMode::Wrap,
+		.heightMode = SizingMode::Absolute, .height = 200.f,
+		.padding = glm::vec2(6.f),
+	});
+	table = tableBox->addChild<UIHorizontalList>(5.f, 0.f);
+	table->setLayout({
+		.widthMode = SizingMode::Wrap,
+		.padding = {2.f, 0.f}
+	});
 
 	auto l2 = levelCompleteDisplay->addChild<UIHorizontalList>(20.f, 0.f);
 	l2->setLayout({
@@ -136,7 +155,7 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 	});
-	lobby->setOnTrigger([enterLobbyCallback] { enterLobbyCallback(); });
+	lobby->setOnTrigger([this, enterLobbyCallback] { enterLobbyCallback(level->number); });
 
 	levelCompleteDisplay->deactivate();
 
@@ -184,7 +203,7 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 		.widthMode  = SizingMode::Wrap,
 		.heightMode = SizingMode::Wrap,
 	});
-	lobby2->setOnTrigger([enterLobbyCallback] { enterLobbyCallback(); });
+	lobby2->setOnTrigger([this, enterLobbyCallback] { enterLobbyCallback(level->number); });
 
 	levelFailedDisplay->deactivate();
 
@@ -209,9 +228,8 @@ void GameScreen::processEvent(const Event& event) {
 			p = pointer->position;
 		}
 	} else if (auto key = std::get_if<KeyEvent>(&event)) {
-		if (key->action == KeyAction::Down && key->chord.code == KeyCode::Escape) {
-			enterLobbyCallback();
-		}
+		if (key->action == KeyAction::Down && key->chord.code == KeyCode::Escape)
+			enterLobbyCallback(level->number);
 	}
 
 	ship.processEvent(event);
@@ -238,17 +256,31 @@ void GameScreen::update(microseconds dt) {
 						status = Status::Completed;
 						levelCompleteDisplay->activate();
 						finalTimeText->setText(formatTime(timer));
-						HighScores::add(level->number, playerName, timer);
-					} else {
-						status = Status::Crashed;
-						levelFailedDisplay->activate();
+						int pos = HighScores::add(level->number, playerName, timer);
+						switch (pos) {
+							case -1:
+								messageText->setText("No improvement");
+								break;
+							case 0:
+								messageText->setText("<< NEW WORLD RECORD >>");
+								break;
+							default:
+								messageText->setText("Personal Best!");
+						}
+						fillTable(level->number, pos);
+						goto breakOut;
 					}
+
+					status = Status::Crashed;
+					levelFailedDisplay->activate();
+					goto breakOut;
 				}
 			}
 
 			accumulator -= PHYSICS_TIMESTEP;
 		}
 
+		breakOut:
 		fuel->setText("Fuel: " + std::to_string((int)(100.f * ship.remainingFuelMass / Ship::fullFuelMass)) + "%");
 		speed->setText("Speed: " + std::to_string((int)length(ship.velocity)));
 		time->setText("Time: " + formatTime(timer));
@@ -318,4 +350,42 @@ void GameScreen::restart() {
 	timer = 0;
 	status = Status::Active;
 	camera.reset();
+}
+
+
+void GameScreen::fillTable(int levelNo, int pos) {
+	uiManager.removeAllChildrenOfNode(table);
+
+	int lastDisplayed = std::max(std::min(pos + 2, (int)HighScores::scores[levelNo].size() - 1), 4);
+	int firstDisplayed = lastDisplayed - 4;
+
+	auto dim = Theme::StatsText;
+	dim.color = Color::DimGreen;
+	auto dimCentred = Theme::StatsTextCentred;
+	dimCentred.color = Color::DimGreen;
+
+	auto posCol = table->addChild<UIVerticalList>(0.f, 0.f);
+	posCol->setLayout({.widthMode = SizingMode::Absolute, .width = 24.f});
+	posCol->addChild<UIText>("#", Theme::PrimaryTextCentred)->setLayout({.padding = glm::vec2(5.f)});
+
+	for (int i = firstDisplayed; i <= lastDisplayed; i++)
+		posCol->addChild<UIText>(std::to_string(i + 1), HighScores::scores[levelNo][i].first==playerName?Theme::StatsTextCentred:dimCentred)->setLayout({.padding = glm::vec2(5.f)});
+
+	auto playerCol = table->addChild<UIVerticalList>(0.f, 0.f);
+	playerCol->setLayout({.widthMode = SizingMode::Absolute, .width = 250.f});
+	playerCol->addChild<UIText>("Player", Theme::PrimaryText)->setLayout({.padding = glm::vec2(5.f)});
+
+	for (int i = firstDisplayed; i <= lastDisplayed; i++) {
+		std::string playerNombre = (HighScores::scores[levelNo].size() > i) ? HighScores::scores[levelNo][i].first : "-";
+		playerCol->addChild<UIText>(playerNombre, HighScores::scores[levelNo][i].first==playerName?Theme::StatsText:dim)->setLayout({.padding = glm::vec2(5.f)});
+	}
+
+	auto timeCol = table->addChild<UIVerticalList>(0.f, 0.f);
+	timeCol->setLayout({.widthMode = SizingMode::Absolute, .width = 110.f});
+	timeCol->addChild<UIText>("Time", Theme::PrimaryTextCentred)->setLayout({.padding = glm::vec2(5.f)});
+
+	for (int i = firstDisplayed; i <= lastDisplayed; i++) {
+		std::string playerScore = (HighScores::scores[levelNo].size() > i) ? formatTime(HighScores::scores[levelNo][i].second) : "--:--.--";
+		timeCol->addChild<UIText>(playerScore, HighScores::scores[levelNo][i].first==playerName?Theme::StatsTextCentred:dimCentred)->setLayout({.padding = glm::vec2(5.f)});
+	}
 }

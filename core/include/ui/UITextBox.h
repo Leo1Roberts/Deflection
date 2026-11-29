@@ -38,6 +38,7 @@ public:
 	void disable() { state = TextBoxState::Disabled; updateAppearance(); }
 	void enable() { state = TextBoxState::Normal; updateAppearance(); }
 
+	void setText(const std::string& text);
 	template <typename T>
 	T getValue() const { return inputBuffer.getValue<T>(); }
 
@@ -73,7 +74,6 @@ private:
 	std::function<std::string()> valueProvider;
 
 	void updateText();
-	void setText(const std::string& text);
 
 	void updateAppearance();
 

@@ -18,7 +18,7 @@ public:
 	[[nodiscard]] std::optional<Cursor> queryCursor() const override;
 
 private:
-	void enterLobby();
+	void enterLobby(int number);
 	void playLevel(int number);
 
 	std::function<void()> scheduledScreenChange;

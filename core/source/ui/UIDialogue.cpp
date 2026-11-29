@@ -4,7 +4,7 @@
 
 
 UIDialogue::UIDialogue() {
-	panelStyle = { .fillColor = {Color::Black, 0.2f} };
+	panelStyle = { .fillColor = {Color::Black, 0.4f} };
 	dialogue = addChild<DialogueBox>(Theme::PrimaryPanel);
 	dialogue->setLayout({
 		.anchor = Anchor::Centre,

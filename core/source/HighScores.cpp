@@ -13,7 +13,8 @@ namespace HighScores {
 		std::string line;
 		while (std::getline(file, line)) {
 			std::stringstream ss(line);
-			int level, score;
+			int level;
+			unsigned long score;
 			std::string player;
 			ss >> level >> player >> score;
 			scores[level].emplace_back(player, score);

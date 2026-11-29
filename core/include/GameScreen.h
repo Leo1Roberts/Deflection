@@ -6,10 +6,12 @@
 #include "Ship.h"
 #include "utilities/CameraPerspective.h"
 
+class UIHorizontalList;
+
 
 class GameScreen : public Screen {
 public:
-	GameScreen(int levelNumber, const std::function<void()>& enterLobbyCallback, const std::string& playerName);
+	GameScreen(int levelNumber, const std::function<void(int)>& enterLobbyCallback, const std::string& playerName);
 
 	void processEvent(const Event& event) override;
 	void update(microseconds dt) override;
@@ -22,7 +24,7 @@ private:
 
 	void restart();
 
-	std::function<void()> enterLobbyCallback;
+	std::function<void(int)> enterLobbyCallback;
 	const std::string& playerName;
 
 	std::unique_ptr<Level> level;
@@ -41,7 +43,11 @@ private:
 	UIText* levelName;
 	UIPanel* levelCompleteDisplay;
 	UIText* finalTimeText;
+	UIText* messageText;
+	UIHorizontalList* table;
 	UIPanel* levelFailedDisplay;
+
+	void fillTable(int levelNo, int pos);
 };
 
 

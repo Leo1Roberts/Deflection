@@ -16,13 +16,26 @@ namespace Theme {
         .alignHorizontal = TextAlignHorizontal::Left,
         .alignVertical = TextAlignVertical::Middle
     };
+    constexpr TextStyle PrimaryTextCentred = {
+        .font = FontId::Bahnschrift,
+        .fontSize = 24.f,
+        .color = Color::TextLight,
+        .alignHorizontal = TextAlignHorizontal::Centre,
+        .alignVertical = TextAlignVertical::Middle
+    };
 
-    // Telemetry and dynamic HUD readouts (speed, coordinates, etc.)
     constexpr TextStyle StatsText = {
         .font = FontId::CourierNew, // Monospace ensures numbers stay perfectly aligned
         .fontSize = 24.f,
         .color = Color::BrightGreen,
         .alignHorizontal = TextAlignHorizontal::Left,
+        .alignVertical = TextAlignVertical::Middle
+    };
+    constexpr TextStyle StatsTextCentred = {
+        .font = FontId::CourierNew, // Monospace ensures numbers stay perfectly aligned
+        .fontSize = 24.f,
+        .color = Color::BrightGreen,
+        .alignHorizontal = TextAlignHorizontal::Centre,
         .alignVertical = TextAlignVertical::Middle
     };
 
