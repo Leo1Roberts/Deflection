@@ -308,17 +308,38 @@ void GameScreen::render() {
 	Shaders::object->setVec3("uUpDirection", camera.getWorldToViewRotationMatrix() * glm::vec3(0, 0, 1));
 	Shaders::object->setVec3("uSunDirection", camera.getWorldToViewRotationMatrix() * normalize(glm::vec3(-2, 2, 3))); // TODO: randomise
 
-	drawObject(Meshes::ship.get(), Textures::ship.get(),
-		ship.position, ship.rotation);
+	drawObject(Meshes::ship.get(), Textures::ship.get(), ship.position, ship.rotation);
 
 	for (const Planet& planet : level->planets)
 		drawObject(Meshes::planet.get(), planet.home ? Textures::blue.get() : Textures::white.get(),
 			planet.position, glm::mat3(1), glm::vec3(planet.radius));
 
-	glDisable(GL_DEPTH_TEST);
 #if defined(PLATFORM_DESKTOP)
 	glDisable(GL_FRAMEBUFFER_SRGB);
 #endif
+
+	if (ship.thrusting) {
+		glEnable(GL_BLEND);
+		glDisable(GL_CULL_FACE);
+
+		Shaders::outline->use();
+		Shaders::outline->setVec4("uOutlineColor", col(220, 100, 0, 100));
+
+		static std::random_device rd;
+		static std::mt19937 gen(rd());
+		static std::uniform_real_distribution dis(0.f, glm::two_pi<float>());
+		float randomAngle = dis(gen);
+		glm::mat3 rotMatrix = glm::mat3(glm::rotate(glm::mat4(1.0f), randomAngle, {1.f, 0.f, 0.f}));
+		Shaders::outline->setMat4("uProjectionFull",
+			camera.getProjectionMatrix() * camera.getViewMatrix() * buildScaledWorldMatrix(ship.rotation * rotMatrix, ship.position + ship.rotation * glm::vec3(0.f, 0.f, -0.127f)));
+
+		Meshes::fire->draw();
+
+		glEnable(GL_CULL_FACE);
+		glDisable(GL_BLEND);
+	}
+
+	glDisable(GL_DEPTH_TEST);
 
 	uiManager.render();
 }
@@ -356,7 +377,10 @@ void GameScreen::restart() {
 void GameScreen::fillTable(int levelNo, int pos) {
 	uiManager.removeAllChildrenOfNode(table);
 
-	int lastDisplayed = std::max(std::min(pos + 2, (int)HighScores::scores[levelNo].size() - 1), 4);
+	const auto& scores = HighScores::scores[levelNo];
+	int size = (int)scores.size();
+
+	int lastDisplayed = std::max(std::min(pos + 2, size - 1), 4);
 	int firstDisplayed = lastDisplayed - 4;
 
 	auto dim = Theme::StatsText;
@@ -364,28 +388,38 @@ void GameScreen::fillTable(int levelNo, int pos) {
 	auto dimCentred = Theme::StatsTextCentred;
 	dimCentred.color = Color::DimGreen;
 
+	// --- Position Column ---
 	auto posCol = table->addChild<UIVerticalList>(0.f, 0.f);
 	posCol->setLayout({.widthMode = SizingMode::Absolute, .width = 24.f});
 	posCol->addChild<UIText>("#", Theme::PrimaryTextCentred)->setLayout({.padding = glm::vec2(5.f)});
 
-	for (int i = firstDisplayed; i <= lastDisplayed; i++)
-		posCol->addChild<UIText>(std::to_string(i + 1), HighScores::scores[levelNo][i].first==playerName?Theme::StatsTextCentred:dimCentred)->setLayout({.padding = glm::vec2(5.f)});
+	for (int i = firstDisplayed; i <= lastDisplayed; i++) {
+		bool exists = (i < size);
+		bool isPlayer = exists && (scores[i].first == playerName);
+		posCol->addChild<UIText>(std::to_string(i + 1), isPlayer ? Theme::StatsTextCentred : dimCentred)->setLayout({.padding = glm::vec2(5.f)});
+	}
 
+	// --- Player Column ---
 	auto playerCol = table->addChild<UIVerticalList>(0.f, 0.f);
 	playerCol->setLayout({.widthMode = SizingMode::Absolute, .width = 250.f});
 	playerCol->addChild<UIText>("Player", Theme::PrimaryText)->setLayout({.padding = glm::vec2(5.f)});
 
 	for (int i = firstDisplayed; i <= lastDisplayed; i++) {
-		std::string playerNombre = (HighScores::scores[levelNo].size() > i) ? HighScores::scores[levelNo][i].first : "-";
-		playerCol->addChild<UIText>(playerNombre, HighScores::scores[levelNo][i].first==playerName?Theme::StatsText:dim)->setLayout({.padding = glm::vec2(5.f)});
+		bool exists = (i < size);
+		std::string playerNombre = exists ? scores[i].first : "-";
+		bool isPlayer = exists && (scores[i].first == playerName);
+		playerCol->addChild<UIText>(playerNombre, isPlayer ? Theme::StatsText : dim)->setLayout({.padding = glm::vec2(5.f)});
 	}
 
+	// --- Time Column ---
 	auto timeCol = table->addChild<UIVerticalList>(0.f, 0.f);
 	timeCol->setLayout({.widthMode = SizingMode::Absolute, .width = 110.f});
 	timeCol->addChild<UIText>("Time", Theme::PrimaryTextCentred)->setLayout({.padding = glm::vec2(5.f)});
 
 	for (int i = firstDisplayed; i <= lastDisplayed; i++) {
-		std::string playerScore = (HighScores::scores[levelNo].size() > i) ? formatTime(HighScores::scores[levelNo][i].second) : "--:--.--";
-		timeCol->addChild<UIText>(playerScore, HighScores::scores[levelNo][i].first==playerName?Theme::StatsTextCentred:dimCentred)->setLayout({.padding = glm::vec2(5.f)});
+		bool exists = (i < size);
+		std::string playerScore = exists ? formatTime(scores[i].second) : "--:--.--";
+		bool isPlayer = exists && (scores[i].first == playerName);
+		timeCol->addChild<UIText>(playerScore, isPlayer ? Theme::StatsTextCentred : dimCentred)->setLayout({.padding = glm::vec2(5.f)});
 	}
 }

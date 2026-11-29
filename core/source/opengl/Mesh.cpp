@@ -99,9 +99,11 @@ Mesh<ObjectVertex>::Mesh(const std::string& path, col color) : Mesh(GL_STATIC_DR
 namespace Meshes {
 	std::unique_ptr<Mesh<ObjectVertex>> planet;
 	std::unique_ptr<Mesh<ObjectVertex>> ship;
+	std::unique_ptr<Mesh<ObjectVertex>> fire;
 
 	void load() {
 		planet = std::make_unique<Mesh<ObjectVertex>>("models/Planet.obj", Color::White);
 		ship = std::make_unique<Mesh<ObjectVertex>>("models/Ship.obj", col(200, 200, 200));
+		fire = std::make_unique<Mesh<ObjectVertex>>("models/Fire.obj");
 	}
 }

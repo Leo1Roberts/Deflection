@@ -74,6 +74,7 @@ Mesh<ObjectVertex>::Mesh(const std::string& path, col color);
 namespace Meshes {
 	extern std::unique_ptr<Mesh<ObjectVertex>> planet;
 	extern std::unique_ptr<Mesh<ObjectVertex>> ship;
+	extern std::unique_ptr<Mesh<ObjectVertex>> fire;
 
 	void load();
 }
