@@ -135,8 +135,15 @@ void GameMode::resize(int windowWidth, int windowHeight, float windowDPI) {
 
 
 void GameMode::processEvent(const Event& event) {
-	if (!uiManager.processEvent(event))
+	if (!uiManager.processEvent(event) && !changePlayerDialogue->isActive())
 		activeScreen->processEvent(event);
+}
+
+
+std::optional<Cursor> GameMode::queryCursor() const {
+	if (auto c = uiManager.queryCursor())
+		return c;
+	return AppMode::queryCursor();
 }
 
 

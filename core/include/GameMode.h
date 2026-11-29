@@ -15,6 +15,7 @@ public:
 	void tick(microseconds dt) override;
 	void resize(int windowWidth, int windowHeight, float windowDPI) override;
 	void processEvent(const Event& event) override;
+	[[nodiscard]] std::optional<Cursor> queryCursor() const override;
 
 private:
 	void enterLobby();
