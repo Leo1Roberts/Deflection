@@ -8,6 +8,7 @@ uniform sampler2D uTexture;
 uniform vec3 uSunColor;
 uniform vec3 uSunDirection;
 uniform vec3 uAmbientColor;
+uniform vec3 uObjectColor;
 uniform float uShininess;
 uniform float uAlpha;
 
@@ -25,7 +26,7 @@ void main() {
     float ldoth = max(dot(normal, halfwayDir), 0.0);
     vec3 specular = uSunColor * pow(ldoth, uShininess) * (uShininess + 1.0) / 200.0;
 
-    vec3 diffuseColor = texture(uTexture, vec2(fragUV.x, 1.0 - fragUV.y)).rgb * fragColor;
+    vec3 diffuseColor = texture(uTexture, vec2(fragUV.x, 1.0 - fragUV.y)).rgb * uObjectColor;
 
     outColor = vec4(diffuseColor * (uAmbientColor + sunComponent) + specular, uAlpha);
 #ifdef GL_ES

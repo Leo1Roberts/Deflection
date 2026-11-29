@@ -18,7 +18,7 @@ Level::Level(int number) : number(number) {
 		(float)randomIntInRange(-5000, 5000),
 		(float)randomIntInRange(-5000, 5000)
 	};
-	planets.emplace_back(radius, position, true);
+	planets.emplace_back(radius, position, col(180, 90, 100), true);
 
 	for (int i = 1; i < numPlanets; i++) {
 		radius = (float)randomIntInRange(300, 1000);
@@ -42,7 +42,8 @@ Level::Level(int number) : number(number) {
 			}
 		} while (clashing);
 
-		planets.emplace_back(radius, position);
+		byte level = (byte)randomIntInRange(100, 230);
+		planets.emplace_back(radius, position, col(level, level, level));
 	}
 
 	bool clashing;

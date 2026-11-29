@@ -307,12 +307,15 @@ void GameScreen::render() {
 	Shaders::object->setVec3("uSunDirection", camera.getWorldToViewRotationMatrix() * normalize(glm::vec3(-2, 2, 3))); // TODO: randomise
 
 	Shaders::object->setFloat("uShininess", 200.f);
+	Shaders::object->setVec3("uObjectColor", Color::White);
 	drawObject(Meshes::ship.get(), Textures::ship.get(), ship.position, ship.rotation);
 
-	Shaders::object->setFloat("uShininess", 40.f);
-	for (const Planet& planet : level->planets)
-		drawObject(Meshes::planet.get(), planet.home ? Textures::blue.get() : Textures::white.get(),
+	Shaders::object->setFloat("uShininess", 20.f);
+	for (const Planet& planet : level->planets) {
+		Shaders::object->setVec3("uObjectColor", colorToLinear(planet.color));
+		drawObject(Meshes::planet.get(), Textures::white.get(),
 			planet.position, glm::mat3(1), glm::vec3(planet.radius));
+	}
 
 #if defined(PLATFORM_DESKTOP)
 	glDisable(GL_FRAMEBUFFER_SRGB);
