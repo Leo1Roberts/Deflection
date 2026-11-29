@@ -8,7 +8,7 @@ Level::Level(int number) : number(number) {
 	rng.seed(hashSeed((unsigned int)number));
 
 	constexpr float minPlanets = 25.f, maxPlanets = 70.f;
-	int numPlanets = (int)(minPlanets + (maxPlanets - minPlanets) * (float)(number - 1) / 98);//(maxPlanets - (maxPlanets - minPlanets) * std::exp(-0.01f * (float)(number - 1)));
+	int numPlanets = (int)(minPlanets + (maxPlanets - minPlanets) * (float)number / 99.f);
 
 	planets.reserve(numPlanets);
 

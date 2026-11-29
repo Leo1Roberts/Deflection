@@ -120,7 +120,7 @@ GameScreen::GameScreen(int levelNumber, const std::function<void()>& enterLobbyC
 	});
 	next->setOnTrigger([this] {
 		levelCompleteDisplay->deactivate();
-		level = std::make_unique<Level>((level->number) % 99 + 1);
+		level = std::make_unique<Level>((level->number + 1) % 100);
 		levelName->setText("Level " + std::to_string(level->number));
 		restart();
 	});

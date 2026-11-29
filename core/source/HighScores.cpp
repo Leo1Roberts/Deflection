@@ -22,7 +22,7 @@ namespace HighScores {
 
 	void save() {
 		std::ostringstream ss;
-		for (int i = 1; i < scores.size(); i++) {
+		for (int i = 0; i < scores.size(); i++) {
 			const auto& l = scores[i];
 			for (const auto& score : l)
 				ss << i << " " << score.first << " " << score.second << "\n";

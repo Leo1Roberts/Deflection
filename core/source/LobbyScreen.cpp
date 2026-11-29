@@ -36,7 +36,7 @@ LobbyScreen::LobbyScreen(const std::function<void(int)>& playLevelCallback) {
 		.heightMode = SizingMode::Wrap,
 		.padding = glm::vec2(6.f),
 	});
-	number->setInitialText("1");
+	number->setInitialText("0");
 
 	auto playButton = l->addChild<UIButton>("Play", Theme::BigButton);
 	playButton->setOnTrigger([=] { playLevelCallback(number->getValue<int>()); });
