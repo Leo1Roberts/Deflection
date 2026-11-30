@@ -2,10 +2,21 @@
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include "glm/gtx/norm.hpp"
+#include "glm/gtx/transform.hpp"
 
 
 Level::Level(int number) : number(number) {
 	rng.seed(hashSeed((unsigned int)number));
+
+	// Generate a random universe rotation matrix using randomIntInRange
+	float rx = glm::radians((float)randomIntInRange(0, 360));
+	float ry = glm::radians((float)randomIntInRange(0, 360));
+	float rz = glm::radians((float)randomIntInRange(0, 360));
+
+	glm::mat4 rot = glm::rotate(glm::mat4(1.0f), rx, glm::vec3(1.0f, 0.0f, 0.0f));
+	rot = glm::rotate(rot, ry, glm::vec3(0.0f, 1.0f, 0.0f));
+	rot = glm::rotate(rot, rz, glm::vec3(0.0f, 0.0f, 1.0f));
+	universeRotation = glm::mat3(rot);
 
 	constexpr float minPlanets = 25.f, maxPlanets = 70.f;
 	int numPlanets = (int)(minPlanets + (maxPlanets - minPlanets) * (float)number / 99.f);
@@ -42,7 +53,7 @@ Level::Level(int number) : number(number) {
 			}
 		} while (clashing);
 
-		byte level = (byte)randomIntInRange(100, 230);
+		byte level = (byte)randomIntInRange(100, 255);
 		planets.emplace_back(radius, position, col(level, level, level));
 	}
 

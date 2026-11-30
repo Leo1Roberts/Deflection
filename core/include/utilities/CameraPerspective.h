@@ -20,6 +20,8 @@ public:
 	[[nodiscard]] glm::mat3 getViewRotationMatrix() const { return glm::mat3(viewMatrix); }
 	[[nodiscard]] glm::mat3 getWorldToViewRotationMatrix() const { return transpose(getViewRotationMatrix()); }
 
+	glm::vec3 eye{};
+
 private:
 	glm::vec3 origin{};
 	float distance{};

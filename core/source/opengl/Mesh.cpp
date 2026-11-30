@@ -100,10 +100,12 @@ namespace Meshes {
 	std::unique_ptr<Mesh<ObjectVertex>> planet;
 	std::unique_ptr<Mesh<ObjectVertex>> ship;
 	std::unique_ptr<Mesh<ObjectVertex>> fire;
+	std::unique_ptr<Mesh<ObjectVertex>> universe;
 
 	void load() {
 		planet = std::make_unique<Mesh<ObjectVertex>>("models/Planet.obj");
 		ship = std::make_unique<Mesh<ObjectVertex>>("models/Ship.obj");
 		fire = std::make_unique<Mesh<ObjectVertex>>("models/Fire.obj");
+		universe = std::make_unique<Mesh<ObjectVertex>>("models/Universe.obj");
 	}
 }

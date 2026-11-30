@@ -14,6 +14,7 @@ public:
 	const int number;
 	glm::vec3 shipStartingPosition{};
 	std::vector<Planet> planets;
+	glm::mat3 universeRotation{};
 
 private:
 	std::mt19937 rng;

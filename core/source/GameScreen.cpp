@@ -293,6 +293,11 @@ void GameScreen::render() {
 	camera.setOrigin(ship.position);
 	camera.update((float)width, (float)height);
 
+	Shaders::simpleObject->use();
+	Textures::universe->bind(0);
+	Shaders::simpleObject->setMat4("uProjectionFull", camera.getProjectionMatrix() * camera.getViewMatrix() * buildScaledWorldMatrix(level->universeRotation, camera.eye));
+	Meshes::universe->draw();
+
 #if defined(PLATFORM_DESKTOP)
 	glEnable(GL_FRAMEBUFFER_SRGB);
 #endif

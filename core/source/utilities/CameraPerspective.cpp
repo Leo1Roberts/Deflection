@@ -28,7 +28,7 @@ void CameraPerspective::update(float screenWidth, float screenHeight) {
 	float cp = cosf(pitch);
 	float sp = sinf(pitch);
 
-	glm::vec3 eye = {
+	eye = {
 		origin.x - distance * cp * ch,
 		origin.y - distance * cp * sh,
 		origin.z + distance * sp

@@ -44,6 +44,7 @@ private:
 namespace Shaders {
 	extern std::unique_ptr<Shader> cursor;
 	extern std::unique_ptr<Shader> object;
+	extern std::unique_ptr<Shader> simpleObject;
 	extern std::unique_ptr<Shader> outline;
 	extern std::unique_ptr<Shader> panel;
 	extern std::unique_ptr<Shader> quad;

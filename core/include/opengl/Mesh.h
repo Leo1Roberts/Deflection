@@ -75,6 +75,7 @@ namespace Meshes {
 	extern std::unique_ptr<Mesh<ObjectVertex>> planet;
 	extern std::unique_ptr<Mesh<ObjectVertex>> ship;
 	extern std::unique_ptr<Mesh<ObjectVertex>> fire;
+	extern std::unique_ptr<Mesh<ObjectVertex>> universe;
 
 	void load();
 }
