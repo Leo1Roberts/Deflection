@@ -377,7 +377,7 @@ int main() {
 	glfwWindowHint(GLFW_SAMPLES, 4);
 	glfwWindowHint(GLFW_SRGB_CAPABLE, GLFW_TRUE);
 
-	int width = 800, height = 600;
+	int width = 1200, height = 900;
 
 	GLFWwindow* rawWindow = glfwCreateWindow(width, height, "Deflection", nullptr, nullptr);
 
