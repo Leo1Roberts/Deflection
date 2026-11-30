@@ -415,7 +415,6 @@ int main() {
 	Shaders::load();
 	Textures::load();
 	Fonts::load();
-	Cursor::loadTextures();
 	HighScores::load();
 
 	App app(std::make_unique<GlfwWindow>(rawWindow));

@@ -30,44 +30,5 @@ std::vector<Index> Cursor::indices;
 std::unique_ptr<Mesh<CursorVertex>> Cursor::mesh;
 
 void Cursor::drawDynamic(float size, glm::vec2 pos, glm::vec2 screenSize) const {
-	if (!mesh)
-		mesh = std::make_unique<Mesh<CursorVertex>>(GL_DYNAMIC_DRAW);
 
-	Shaders::cursor->use();
-	Shaders::cursor->setMat4("uProjection2D", glm::ortho(0.f, screenSize.x, screenSize.y, 0.f));
-
-	vertices.clear();
-	indices.clear();
-
-	float halfSize = size * 0.5f;
-	float cosA = std::cos(angle);
-	float sinA = std::sin(angle);
-
-	// Scaled basis vectors for the rotated axes
-	glm::vec2 right(cosA * halfSize, sinA * halfSize);
-	glm::vec2 down(-sinA * halfSize, cosA * halfSize);
-
-	// Quad vertices centered at 'pos' with dimensions size x size
-	vertices.emplace_back(pos - right - down, glm::vec2(0.f, 0.f)); // Top-Left
-	vertices.emplace_back(pos - right + down, glm::vec2(0.f, 1.f)); // Bottom-Left
-	vertices.emplace_back(pos + right + down, glm::vec2(1.f, 1.f)); // Bottom-Right
-	vertices.emplace_back(pos + right - down, glm::vec2(1.f, 0.f)); // Top-Right
-
-	indices.push_back(0);
-	indices.push_back(1);
-	indices.push_back(2);
-	indices.push_back(0);
-	indices.push_back(2);
-	indices.push_back(3);
-
-	getTexture()->bind(0);
-
-	glDisable(GL_CULL_FACE);
-	glEnable(GL_BLEND);
-
-	mesh->setData(vertices, indices);
-	mesh->draw();
-
-	glEnable(GL_CULL_FACE);
-	glDisable(GL_BLEND);
 }
