@@ -21,7 +21,7 @@ struct Ship {
 	bool thrusting = false;
 	glm::ivec3 rotating{0};
 
-	static constexpr float dryMass = 1.5f, fullFuelMass = 0.5f, thrustForce = 30.f;
+	static constexpr float dryMass = 1.5f, fullFuelMass = 0.5f, thrustForce = 60.f;
 
 	float remainingFuelMass = fullFuelMass;
 	float mass = dryMass + remainingFuelMass;
