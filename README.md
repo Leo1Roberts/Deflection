@@ -2,7 +2,7 @@
 
 ### Navigate your ship home quickly and safely
 
-Use your ship's thruster to make it through a maze of planets and their gravitational fields. Your aim is to reach the red planet in as little time as possible - however, you have limited fuel and gravity is constantly deflecting you from your path!
+Use your ship's thruster to make it through a maze of planets and their gravitational fields. Your aim is to reach the red planet in as little time as possible - however, you have limited fuel and gravity is constantly deflecting you from your path! There are 100 randomly generated levels to play, with an increasing number of planets.
 
 #### Controls
 
