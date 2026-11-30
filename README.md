@@ -19,3 +19,5 @@ _Made in my own engine, with C++ and OpenGL. 3D assets made by me in Blender. Li
 ### Try it out!
 
 Download and extract [Deflection.zip](https://raw.githubusercontent.com/Leo1Roberts/Deflection/master/Deflection.zip) to play on Windows. It may also be compiled from source to run on Linux or Windows.
+
+Demo video: https://youtu.be/tIv93ASea5w
