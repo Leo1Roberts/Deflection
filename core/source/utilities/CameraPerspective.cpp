@@ -21,6 +21,8 @@ void CameraPerspective::reset() {
 }
 
 void CameraPerspective::update(float screenWidth, float screenHeight) {
+	if (screenWidth <= 0.f || screenHeight <= 0.f) return;
+
 	projectionMatrix = glm::perspectiveFov(fieldOfView, screenWidth, screenHeight, 0.01f, 1e6f);
 
 	float ch = cosf(heading);
