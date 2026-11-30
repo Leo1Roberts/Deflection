@@ -4,4 +4,4 @@ Use your ship's thruster to make it through a maze of planets and their gravitat
 
 #### Controls
 
-A+D : Yaw   |   W+S : Pitch   |   Q+E : Roll   |   Space : Thrust
+A+D : Yaw | W+S : Pitch | Q+E : Roll | Space : Thrust | Drag mouse : Camera  control
