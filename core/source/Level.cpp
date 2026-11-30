@@ -29,7 +29,7 @@ Level::Level(int number) : number(number) {
 		(float)randomIntInRange(-5000, 5000),
 		(float)randomIntInRange(-5000, 5000)
 	};
-	planets.emplace_back(radius, position, col(180, 90, 100), true);
+	planets.emplace_back(radius, position, glm::mat3(1.f), col(180, 90, 100), true);
 
 	for (int i = 1; i < numPlanets; i++) {
 		radius = (float)randomIntInRange(300, 1000);
@@ -54,7 +54,17 @@ Level::Level(int number) : number(number) {
 		} while (clashing);
 
 		byte level = (byte)randomIntInRange(100, 255);
-		planets.emplace_back(radius, position, col(level, level, level));
+
+		// Generate a random universe rotation matrix using randomIntInRange
+		rx = glm::radians((float)randomIntInRange(0, 360));
+		ry = glm::radians((float)randomIntInRange(0, 360));
+		rz = glm::radians((float)randomIntInRange(0, 360));
+		rot = glm::rotate(glm::mat4(1.0f), rx, glm::vec3(1.0f, 0.0f, 0.0f));
+		rot = glm::rotate(rot, ry, glm::vec3(0.0f, 1.0f, 0.0f));
+		rot = glm::rotate(rot, rz, glm::vec3(0.0f, 0.0f, 1.0f));
+		auto r = glm::mat3(rot);
+
+		planets.emplace_back(radius, position, r, col(level, level, level));
 	}
 
 	bool clashing;

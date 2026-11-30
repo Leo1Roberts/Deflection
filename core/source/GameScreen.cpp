@@ -319,7 +319,7 @@ void GameScreen::render() {
 	for (const Planet& planet : level->planets) {
 		Shaders::object->setVec3("uObjectColor", colorToLinear(planet.color));
 		drawObject(Meshes::planet.get(), Textures::white.get(),
-			planet.position, glm::mat3(1), glm::vec3(planet.radius));
+			planet.position, planet.rotation, glm::vec3(planet.radius));
 	}
 
 #if defined(PLATFORM_DESKTOP)
