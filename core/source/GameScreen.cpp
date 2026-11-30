@@ -329,6 +329,7 @@ void GameScreen::render() {
 	if (ship.thrusting) {
 		glEnable(GL_BLEND);
 		glDisable(GL_CULL_FACE);
+		glDepthMask(false);
 
 		Shaders::outline->use();
 		Shaders::outline->setVec4("uOutlineColor", col(220, 100, 0, 100));
@@ -343,6 +344,7 @@ void GameScreen::render() {
 
 		Meshes::fire->draw();
 
+		glDepthMask(true);
 		glEnable(GL_CULL_FACE);
 		glDisable(GL_BLEND);
 	}
